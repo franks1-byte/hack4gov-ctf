@@ -57,12 +57,49 @@ nav.toc a:hover{border-color:var(--gi);color:var(--gi)}
   <a class="back" href="./">← Back to the tracker</a>
   <h1>Tips and tutorials</h1>
   <p>Short guides for what we're practising: the crypto learning path on CyLab Security Academy, plus the basics every Hack4Gov team member should have down. No flags or spoilers here, only methods.</p>
-  <ul class="steps"><li>Read the challenge</li><li>Find the trick</li><li>Script it</li><li>Write it up</li></ul>
+  <ul class="steps"><li>Start with PicoLock</li><li>Read the challenge</li><li>Find the trick</li><li>Script it</li><li>Write it up</li></ul>
  </div>
 </header>
 <nav class="toc" aria-label="Sections"><div class="wrap">
- <a href="#basics">Basics</a><a href="#approach">How to approach</a><a href="#shift">Shift ciphers</a><a href="#rsa">RSA</a><a href="#side">Side-channels</a><a href="#encodings">Encodings</a><a href="#linux">Linux and webshell</a><a href="#tools">Tools</a><a href="#routine">Daily routine</a>
+ <a href="#picolock">PicoLock</a><a href="#basics">Basics</a><a href="#approach">How to approach</a><a href="#shift">Shift ciphers</a><a href="#rsa">RSA</a><a href="#side">Side-channels</a><a href="#encodings">Encodings</a><a href="#linux">Linux and webshell</a><a href="#tools">Tools</a><a href="#routine">Daily routine</a>
 </div></nav>
+
+<section id="picolock">
+ <div class="wrap">
+  <h2>Start here: PicoLock</h2>
+  <p class="lead">PicoLock is step 1 of our learning path, <b>Cryptography and Challenge Library Learning Intro</b>. Play it before anything else: it shows the ideas the next modules test you on.</p>
+
+  <h3>How to open it</h3>
+  <ol>
+   <li>Log in at <a href="https://learn.cylabacademy.org/learning-paths/17">learn.cylabacademy.org</a> and open the learning path.</li>
+   <li>Click <b>PicoLock</b> (first in the list), then <b>Launch Game</b>. It runs in the browser; a laptop works better than a phone.</li>
+   <li>When you finish, mark <b>PicoLock</b> done in our tracker.</li>
+  </ol>
+
+  <h3>What it teaches</h3>
+  <div class="grid">
+   <div class="card"><b>Level 1 · Classic ciphers</b><p>Puzzles based on the Caesar cipher (shifting letters) and the Spartan scytale (letters wrapped around a rod).</p></div>
+   <div class="card"><b>Level 2 · RSA</b><p>The idea of a public key that locks and a private key that unlocks.</p></div>
+   <div class="card"><b>Then: the challenges</b><p>After the game come Shift Ciphers, RSA and Side-channels: real challenges that use the same ideas.</p></div>
+  </div>
+
+  <h3>Tips for the game</h3>
+  <ul>
+   <li><b>Caesar:</b> every letter moves the same number of places. Find one letter's shift and you have them all. A to D is a shift of 3.</li>
+   <li><b>Scytale (Spartan cipher):</b> the message was written in rows around a rod and read off in columns. The key is how many letters fit around the rod. Try different widths until words appear.</li>
+   <li><b>RSA:</b> anyone can lock with the public key; only the private key unlocks. Watch which key each puzzle hands you.</li>
+   <li>Take a screenshot or note of each puzzle's idea. The Shift Ciphers and RSA modules right after reuse them.</li>
+  </ul>
+
+  <h3>Scytale in Python (for the challenges later)</h3>
+  <div class="cb"><pre><code>s = input("ciphertext: ")
+for width in range(2, 11):
+    print(f"{width:2}: " + "".join(s[i::width] for i in range(width)))</code></pre></div>
+  <p>One of the lines should read as words. If none do, the text may have been read the other way: try again with the rows and columns swapped. Caesar tools are in <a href="#shift">Shift ciphers</a> below.</p>
+
+  <div class="tip"><b>Order for the whole path:</b> PicoLock → Shift Ciphers (5) → RSA (4) → Side-channels (4) → Outro. Read <a href="#basics">Basics</a> next if you're new to CTFs.</div>
+ </div>
+</section>
 
 <section id="basics">
  <div class="wrap">
