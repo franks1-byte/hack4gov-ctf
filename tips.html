@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tips and tutorials · Hack4Gov CTF training</title>
+<meta name="description" content="CTF tips and tutorials for our crew: how to approach a challenge, shift ciphers, RSA, side-channel attacks, encodings, Linux and webshell basics, tools and a daily routine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e6f2ea);--mute:light-dark(#596169,#98b0a2);--g:light-dark(#00a862,#0b7a49);--gi:light-dark(#00804a,#45d996);--mist:light-dark(#eafaf2,#0e2318);--line:light-dark(#dce4df,#1d3a2b);--card:light-dark(#fff,#0b1c13);--code:light-dark(#0f1a14,#030a06)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,3.6vw,34px);margin-bottom:8px}
+h3{font-size:20px;margin:26px 0 8px}
+p,li{max-width:72ch}
+a{color:var(--gi)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+section{padding:clamp(32px,5vw,52px) 0;border-top:1px solid var(--line)}
+.lead{color:var(--mute);margin:0 0 14px;font-size:17px}
+code{font:14px "JetBrains Mono",ui-monospace,monospace;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.cb{position:relative;margin:12px 0 18px}
+pre{margin:0;background:var(--code);color:#d9f2e4;padding:16px;border-radius:10px;overflow-x:auto;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace}
+pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;border-radius:6px;border:1px solid #2c4a39;background:#13261b;color:#cfe9da;font:600 13px Inter,sans-serif;cursor:pointer}
+.tip{border-left:4px solid var(--g);background:var(--mist);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card)}
+.card b{display:block;font:700 18px "Space Grotesk",sans-serif;margin-bottom:4px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+:focus-visible{outline:3px solid var(--gi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--g);color:#fff;padding:clamp(28px,5vw,52px) 0 clamp(24px,4vw,36px)}
+.hero h1{font-size:clamp(34px,5.4vw,52px)}
+.hero p{opacity:.93;margin:10px 0 0}
+.back{color:#fff;font-weight:600;display:inline-block;margin-bottom:18px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding:0;list-style:none}
+.steps li{background:rgba(0,0,0,.18);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px;border-radius:99px;border:1px solid var(--line)}
+nav.toc a:hover{border-color:var(--gi);color:var(--gi)}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <a class="back" href="./">← Back to the tracker</a>
+  <h1>Tips and tutorials</h1>
+  <p>Short guides for what we're practising: the crypto learning path on CyLab Security Academy, plus the basics every Hack4Gov team member should have down. No flags or spoilers here, only methods.</p>
+  <ul class="steps"><li>Read the challenge</li><li>Find the trick</li><li>Script it</li><li>Write it up</li></ul>
+ </div>
+</header>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+ <a href="#approach">How to approach</a><a href="#shift">Shift ciphers</a><a href="#rsa">RSA</a><a href="#side">Side-channels</a><a href="#encodings">Encodings</a><a href="#linux">Linux and webshell</a><a href="#tools">Tools</a><a href="#routine">Daily routine</a>
+</div></nav>
+
+<section id="approach">
+ <div class="wrap">
+  <h2>How to approach any challenge</h2>
+  <p class="lead">Most stuck moments come from skipping a step. Run through these every time.</p>
+  <ol>
+   <li><b>Read everything.</b> The title, description, hints and file names are clues. A challenge called "13" is pointing at ROT13.</li>
+   <li><b>Look at what you were given.</b> Run <code>file</code> on every download. Open text in an editor, not just a browser.</li>
+   <li><b>Name the category.</b> Is it an encoding, a classic cipher, modern crypto (RSA, XOR), a file to dig into, a web page, or a program?</li>
+   <li><b>Try the cheap things first.</b> Base64, hex, ROT13, <code>strings</code>, view-source. Many beginner challenges fall here.</li>
+   <li><b>Search the exact term</b> you don't recognise (for example "RSA small e attack"). That is normal, not cheating.</li>
+   <li><b>Script repeated work</b> in Python instead of doing it by hand.</li>
+   <li><b>Write a short note</b> in the tracker: what the trick was and what tool cracked it. Future you will thank you during the competition.</li>
+  </ol>
+  <div class="tip"><b>The 30-minute rule.</b> Stuck for 30 minutes with no new idea? Use one hint or ask the crew. Struggling a little longer teaches you; struggling for two hours doesn't.</div>
+ </div>
+</section>
+
+<section id="shift">
+ <div class="wrap">
+  <h2>Shift ciphers (Caesar, ROT13, Vigenère)</h2>
+  <p class="lead">A shift cipher moves every letter a fixed number of places in the alphabet. With only 26 possible keys, you can just try all of them.</p>
+  <h3>Spot it</h3>
+  <ul>
+   <li>Text that looks like words but is gibberish, with spaces and punctuation left in place.</li>
+   <li>The flag format still shows the shape: <code>cvpbPGS{...}</code> is <code>picoCTF{...}</code> shifted by 13.</li>
+   <li>ROT13 is a shift of 13; applying it twice gives back the original.</li>
+  </ul>
+  <h3>Brute-force all 26 shifts</h3>
+  <div class="cb"><pre><code>s = input("ciphertext: ")
+for k in range(26):
+    out = ""
+    for ch in s:
+        if ch.islower():
+            out += chr((ord(ch) - 97 - k) % 26 + 97)
+        elif ch.isupper():
+            out += chr((ord(ch) - 65 - k) % 26 + 65)
+        else:
+            out += ch
+    print(f"{k:2}: {out}")</code></pre></div>
+  <p>Scan the 26 lines for one that reads like English or starts with <code>picoCTF</code>.</p>
+  <h3>Vigenère: a shift that changes every letter</h3>
+  <p>The key is a word; each letter of the key gives the shift for one letter of the text, repeating. If you have the key, decode with the snippet below. If you don't, try words from the challenge description, or an online solver that guesses the key length (dCode's Vigenère tool).</p>
+  <div class="cb"><pre><code>def vigenere_decrypt(text, key):
+    out, i = "", 0
+    for ch in text:
+        if ch.isalpha():
+            base = 65 if ch.isupper() else 97
+            k = ord(key[i % len(key)].lower()) - 97
+            out += chr((ord(ch) - base - k) % 26 + base)
+            i += 1
+        else:
+            out += ch
+    return out
+
+print(vigenere_decrypt("ciphertext here", "key"))</code></pre></div>
+ </div>
+</section>
+
+<section id="rsa">
+ <div class="wrap">
+  <h2>RSA</h2>
+  <p class="lead">RSA is safe when used right. CTF RSA challenges always leave one mistake in, and your job is to find which one.</p>
+  <h3>The parts</h3>
+  <div class="scroll"><table>
+   <thead><tr><th>Symbol</th><th>What it is</th><th>Public?</th></tr></thead>
+   <tbody>
+    <tr><td><code>p</code>, <code>q</code></td><td>Two secret primes</td><td>No</td></tr>
+    <tr><td><code>n = p × q</code></td><td>The modulus</td><td>Yes</td></tr>
+    <tr><td><code>e</code></td><td>Public exponent, usually 65537</td><td>Yes</td></tr>
+    <tr><td><code>φ = (p−1)(q−1)</code></td><td>Totient, needs p and q</td><td>No</td></tr>
+    <tr><td><code>d = e⁻¹ mod φ</code></td><td>Private exponent</td><td>No</td></tr>
+    <tr><td><code>c = mᵉ mod n</code></td><td>Ciphertext; decrypt with <code>m = cᵈ mod n</code></td><td>c is given</td></tr>
+   </tbody>
+  </table></div>
+  <p>So if you can find <code>p</code> and <code>q</code>, you can always decrypt.</p>
+  <h3>Decrypt once you know p and q</h3>
+  <div class="cb"><pre><code>n = ...   # paste the numbers from the challenge
+e = 65537
+c = ...
+p = ...
+q = n // p
+
+phi = (p - 1) * (q - 1)
+d = pow(e, -1, phi)          # modular inverse (Python 3.8+)
+m = pow(c, d, n)
+print(m.to_bytes((m.bit_length() + 7) // 8, "big"))</code></pre></div>
+  <h3>The usual mistakes to look for</h3>
+  <div class="grid">
+   <div class="card"><b>n is small</b><p>Paste n into factordb.com, or factor it with sympy's <code>factorint(n)</code>. Then use the script above.</p></div>
+   <div class="card"><b>e is tiny (like 3)</b><p>If mᵉ is smaller than n, the mod never kicks in: just take the integer e-th root of c.</p></div>
+   <div class="card"><b>p and q are close</b><p>Fermat factorisation finds them fast: start at √n and step up.</p></div>
+   <div class="card"><b>Two n share a prime</b><p>Given several keys, <code>math.gcd(n1, n2)</code> greater than 1 is a shared p.</p></div>
+   <div class="card"><b>Huge e</b><p>A very large e often means a small d: try Wiener's attack (the RsaCtfTool project has it).</p></div>
+   <div class="card"><b>You're given d, φ or a "leak"</b><p>Any extra value is the mistake. Work out what it lets you compute.</p></div>
+  </div>
+  <h3>Small e: integer root</h3>
+  <div class="cb"><pre><code>def iroot(x, k):
+    lo, hi = 0, 1 << ((x.bit_length() // k) + 1)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if mid ** k < x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+m = iroot(c, e)
+if m ** e == c:
+    print(m.to_bytes((m.bit_length() + 7) // 8, "big"))</code></pre></div>
+  <h3>p and q close together: Fermat</h3>
+  <div class="cb"><pre><code>from math import isqrt
+a = isqrt(n)
+if a * a < n:
+    a += 1
+while True:
+    b2 = a * a - n
+    b = isqrt(b2)
+    if b * b == b2:
+        p, q = a - b, a + b
+        break
+    a += 1
+print(p, q)</code></pre></div>
+ </div>
+</section>
+
+<section id="side">
+ <div class="wrap">
+  <h2>Side-channel attacks</h2>
+  <p class="lead">Instead of breaking the maths, you watch how the program behaves: how long it takes, how much power it draws, what errors it gives.</p>
+  <h3>Timing attacks, the classic CTF version</h3>
+  <p>A password checker that compares one character at a time and stops at the first wrong one takes slightly longer when more of your guess is right. So you guess one position at a time: try every character, keep the one that makes the check slowest, move on.</p>
+  <div class="cb"><pre><code>import subprocess, time, string
+
+CHARS = string.ascii_letters + string.digits + "_{}"
+TRIES = 5            # repeat to smooth out noise
+known = ""
+
+def measure(guess):
+    best = float("inf")
+    for _ in range(TRIES):
+        t = time.perf_counter()
+        subprocess.run(["./checker"], input=guess.encode(), capture_output=True)
+        best = min(best, time.perf_counter() - t)
+    return best
+
+for _ in range(32):
+    scores = {ch: measure(known + ch) for ch in CHARS}
+    nxt = max(scores, key=scores.get)
+    known += nxt
+    print(known)</code></pre></div>
+  <p>Change <code>./checker</code> to how the challenge takes input (a program, a socket with <code>nc</code>, or a web request). Use the minimum of several runs, because random delays only ever add time.</p>
+  <h3>Other side-channels you'll meet</h3>
+  <ul>
+   <li><b>Power analysis:</b> you're given power traces (lists of numbers) from a device doing crypto. Spikes and patterns leak key bits; plot them first with matplotlib.</li>
+   <li><b>Error messages:</b> a server that answers "bad padding" differently from "bad password" is leaking information (padding oracle).</li>
+   <li><b>Response length or count:</b> different sizes or numbers of responses for right and wrong guesses work like timing.</li>
+  </ul>
+  <div class="tip">Only run timing and brute-force scripts against challenge servers and files meant for it. Hammering real systems is illegal, and the CTF rules also ban attacking the platform itself.</div>
+ </div>
+</section>
+
+<section id="encodings">
+ <div class="wrap">
+  <h2>Encodings: recognise them on sight</h2>
+  <p class="lead">Encoding isn't encryption: there's no key, just a different way of writing the same bytes.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Looks like</th><th>Probably</th><th>Decode in Python</th></tr></thead>
+   <tbody>
+    <tr><td><code>cGljb0NURnsuLi59</code> (letters, digits, + / and = at the end)</td><td>Base64</td><td><code>base64.b64decode(s)</code></td></tr>
+    <tr><td><code>7069636f</code> (only 0-9 and a-f)</td><td>Hex</td><td><code>bytes.fromhex(s)</code></td></tr>
+    <tr><td><code>01110000 01101001</code></td><td>Binary</td><td><code>bytes(int(b, 2) for b in s.split())</code></td></tr>
+    <tr><td><code>112 105 99 111</code></td><td>Decimal ASCII</td><td><code>bytes(map(int, s.split()))</code></td></tr>
+    <tr><td><code>%70%69%63</code></td><td>URL encoding</td><td><code>urllib.parse.unquote(s)</code></td></tr>
+    <tr><td><code>.--. .. -.-.</code></td><td>Morse code</td><td>CyberChef "From Morse Code"</td></tr>
+   </tbody>
+  </table></div>
+  <div class="tip">Layers are common: base64 of hex of ROT13. CyberChef's <b>Magic</b> operation tries combinations for you.</div>
+ </div>
+</section>
+
+<section id="linux">
+ <div class="wrap">
+  <h2>Linux and the webshell</h2>
+  <p class="lead">CyLab Academy gives you a browser terminal (the webshell). These commands solve a surprising number of General Skills and Forensics challenges.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><code>ls -la</code></td><td>List files, including hidden ones that start with a dot</td></tr>
+    <tr><td><code>cat file</code> / <code>less file</code></td><td>Print a file / scroll through a long one</td></tr>
+    <tr><td><code>file thing</code></td><td>What kind of file it really is, whatever its name says</td></tr>
+    <tr><td><code>strings thing | grep -i pico</code></td><td>Readable text hidden inside any file</td></tr>
+    <tr><td><code>grep -r "picoCTF" .</code></td><td>Search every file in this folder and below</td></tr>
+    <tr><td><code>find . -name "*flag*"</code></td><td>Find files by name</td></tr>
+    <tr><td><code>wget URL</code></td><td>Download a challenge file into the webshell</td></tr>
+    <tr><td><code>nc host port</code></td><td>Connect to a challenge server</td></tr>
+    <tr><td><code>ssh user@host -p port</code></td><td>Log in to a remote challenge machine</td></tr>
+    <tr><td><code>chmod +x prog && ./prog</code></td><td>Make a program runnable, then run it</td></tr>
+    <tr><td><code>python3 solve.py</code></td><td>Run your solve script</td></tr>
+    <tr><td><code>xxd file | head</code></td><td>See the raw bytes; the first bytes show the real file type</td></tr>
+   </tbody>
+  </table></div>
+  <p>Read the webshell notice on the site: files moved in a recent change, so keep your scripts somewhere you can find them again.</p>
+ </div>
+</section>
+
+<section id="tools">
+ <div class="wrap">
+  <h2>Tools worth bookmarking</h2>
+  <div class="grid">
+   <div class="card"><b><a href="https://gchq.github.io/CyberChef/">CyberChef</a></b><p>Encoding, decoding, XOR, hashes, and the Magic auto-detector. The first tool to open.</p></div>
+   <div class="card"><b><a href="https://www.dcode.fr/en">dCode</a></b><p>Solvers for classic ciphers, including Vigenère key guessing and substitution.</p></div>
+   <div class="card"><b><a href="https://factordb.com/">FactorDB</a></b><p>Look up factors of an RSA modulus that someone has already factored.</p></div>
+   <div class="card"><b><a href="https://learn.cylabacademy.org">CyLab Academy</a></b><p>The Challenge Library, learning paths and the CTF Primer for background reading.</p></div>
+   <div class="card"><b><a href="https://docs.python.org/3/">Python 3</a></b><p>Your main tool. Learn <code>pow(a, b, n)</code>, <code>bytes</code>, <code>int.to_bytes</code> and <code>socket</code>.</p></div>
+   <div class="card"><b><a href="https://www.wireshark.org/">Wireshark</a></b><p>Open .pcap files in Forensics: follow TCP streams and export objects.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="routine">
+ <div class="wrap">
+  <h2>A daily routine for the five of us</h2>
+  <p class="lead">Consistency beats long weekend sessions. Aim for 45 to 60 minutes a day.</p>
+  <div class="grid">
+   <div class="card"><b>10 min · Warm up</b><p>One easy challenge or one section of the CTF Primer.</p></div>
+   <div class="card"><b>35 min · Main work</b><p>The next learning-path module, or a Challenge Library problem in the day's category.</p></div>
+   <div class="card"><b>5 min · Log it</b><p>Mark it done in the tracker with minutes and what you learned.</p></div>
+   <div class="card"><b>Weekly · Share</b><p>Each person explains one solve to the crew in 5 minutes. Teaching it locks it in.</p></div>
+  </div>
+  <h3>Split roles before the competition</h3>
+  <p>In a team CTF, five people solving the same easy crypto challenge wastes time. Pick a main and a backup category for each person (for example crypto, web, forensics, reverse engineering, binary exploitation) and lean into it during practice, while everyone keeps General Skills sharp.</p>
+ </div>
+</section>
+
+<footer style="background:var(--mist);padding:28px 0 40px;border-top:1px solid var(--line)">
+ <div class="wrap"><a href="./" style="font-weight:700">← Back to the tracker</a></div>
+</footer>
+
+<script>
+{
+for(const pre of document.querySelectorAll('.cb pre')){
+  const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';
+  b.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(pre.innerText);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+    setTimeout(()=>{b.textContent='Copy'},1500);
+  });
+  pre.parentNode.appendChild(b);
+}
+}
+</script>
+</body>
+</html>
