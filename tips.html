@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tips and tutorials · Hack4Gov CTF training</title>
-<meta name="description" content="CTF tips and tutorials for our crew: how to approach a challenge, shift ciphers, RSA, side-channel attacks, encodings, Linux and webshell basics, tools and a daily routine.">
+<meta name="description" content="CTF tips and tutorials for our crew: CTF basics, how to approach a challenge, shift ciphers, RSA, side-channel attacks, encodings, Linux and webshell basics, tools and a daily routine.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -61,8 +61,116 @@ nav.toc a:hover{border-color:var(--gi);color:var(--gi)}
  </div>
 </header>
 <nav class="toc" aria-label="Sections"><div class="wrap">
- <a href="#approach">How to approach</a><a href="#shift">Shift ciphers</a><a href="#rsa">RSA</a><a href="#side">Side-channels</a><a href="#encodings">Encodings</a><a href="#linux">Linux and webshell</a><a href="#tools">Tools</a><a href="#routine">Daily routine</a>
+ <a href="#basics">Basics</a><a href="#approach">How to approach</a><a href="#shift">Shift ciphers</a><a href="#rsa">RSA</a><a href="#side">Side-channels</a><a href="#encodings">Encodings</a><a href="#linux">Linux and webshell</a><a href="#tools">Tools</a><a href="#routine">Daily routine</a>
 </div></nav>
+
+<section id="basics">
+ <div class="wrap">
+  <h2>Basics: start here</h2>
+  <p class="lead">New to CTFs? Read this section first. Everything after it builds on these ideas.</p>
+
+  <h3>What a CTF is</h3>
+  <p>A Capture The Flag is a set of security puzzles. Each challenge hides a <b>flag</b>, a secret string you find by solving it and submit for points. On CyLab Security Academy flags look like <code>picoCTF{s0me_t3xt_h3re}</code>. Other competitions use their own prefix, so read the rules for the flag format.</p>
+  <div class="grid">
+   <div class="card"><b>General Skills</b><p>Linux, Python, encodings and thinking tricks. Everything else needs these.</p></div>
+   <div class="card"><b>Cryptography</b><p>Break or decode ciphers: classic shifts, XOR, RSA.</p></div>
+   <div class="card"><b>Web Exploitation</b><p>Find what a website hides or lets you do by mistake.</p></div>
+   <div class="card"><b>Forensics</b><p>Dig data out of files, images, disk images and network captures.</p></div>
+   <div class="card"><b>Reverse Engineering</b><p>Work out what a program does to find the input it wants.</p></div>
+   <div class="card"><b>Binary Exploitation</b><p>Make a program misbehave (overflows, format bugs) to reach the flag.</p></div>
+  </div>
+
+  <h3>Number systems and ASCII</h3>
+  <p>Computers store text as numbers. Each character has an ASCII code, and the same number can be written in different bases. You will convert between these constantly.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Character</th><th>Decimal</th><th>Hex</th><th>Binary</th></tr></thead>
+   <tbody>
+    <tr><td><code>A</code></td><td>65</td><td>0x41</td><td>01000001</td></tr>
+    <tr><td><code>a</code></td><td>97</td><td>0x61</td><td>01100001</td></tr>
+    <tr><td><code>0</code></td><td>48</td><td>0x30</td><td>00110000</td></tr>
+    <tr><td><code>{</code></td><td>123</td><td>0x7b</td><td>01111011</td></tr>
+   </tbody>
+  </table></div>
+  <div class="cb"><pre><code>ord("A")            # 65   character -&gt; number
+chr(65)             # 'A'  number -&gt; character
+hex(65), bin(65)    # ('0x41', '0b1000001')
+int("41", 16)       # 65   hex text -&gt; number
+int("1000001", 2)   # 65   binary text -&gt; number</code></pre></div>
+
+  <h3>Python for CTFs: the five things you'll use most</h3>
+  <div class="cb"><pre><code># 1. Text &lt;-&gt; bytes
+b = "picoCTF".encode()        # str to bytes
+s = b.decode()                # bytes to str
+
+# 2. Bytes &lt;-&gt; one big number (used in RSA)
+n = int.from_bytes(b, "big")
+back = n.to_bytes((n.bit_length() + 7) // 8, "big")
+
+# 3. XOR with a key (very common in crypto challenges)
+def xor(data, key):
+    return bytes(d ^ key[i % len(key)] for i, d in enumerate(data))
+
+# 4. Read a challenge file
+data = open("challenge.bin", "rb").read()
+
+# 5. Talk to a server (like nc host port)
+import socket
+conn = socket.create_connection(("host", 12345))
+print(conn.recv(4096).decode())
+conn.sendall(b"my answer\n")
+print(conn.recv(4096).decode())</code></pre></div>
+  <div class="tip"><b>XOR fact to remember:</b> if <code>c = m XOR k</code>, then <code>m = c XOR k</code> and <code>k = c XOR m</code>. Know part of the message (like <code>picoCTF{</code>) and you can recover part of the key.</div>
+
+  <h3>Web basics</h3>
+  <ul>
+   <li><b>View the source</b> (Ctrl+U) and open DevTools (F12). Comments, hidden fields and linked .js and .css files often hold pieces of the flag.</li>
+   <li><b>Check <code>/robots.txt</code></b>: it lists pages the site wants hidden from search engines.</li>
+   <li><b>Cookies</b> (DevTools → Application → Cookies): try changing values like <code>admin=false</code> to <code>true</code> and reloading.</li>
+   <li><b>Requests:</b> the Network tab shows what the page sends. Headers like <code>User-Agent</code> or the HTTP method can matter. Burp Suite lets you edit and resend requests.</li>
+   <li><b>Never trust the client:</b> a password checked in JavaScript can be read right in the page.</li>
+  </ul>
+
+  <h3>Forensics basics</h3>
+  <ul>
+   <li><b>The extension can lie.</b> <code>file</code> and the first bytes (<code>xxd file | head</code>) show the real type: PNG starts <code>89 50 4E 47</code>, ZIP starts <code>50 4B</code>, PDF starts <code>%PDF</code>.</li>
+   <li><b>Metadata:</b> <code>exiftool image.jpg</code> shows author, comment and GPS fields where flags hide.</li>
+   <li><b>Hidden text:</b> <code>strings</code> first, always.</li>
+   <li><b>Files inside files:</b> <code>binwalk -e file</code> pulls out embedded archives and images.</li>
+   <li><b>Images:</b> try steganography tools (zsteg for PNG, steghide for JPG) and look at single colour channels.</li>
+   <li><b>Network captures (.pcap):</b> open in Wireshark, then Follow → TCP Stream, and File → Export Objects → HTTP.</li>
+  </ul>
+
+  <h3>Reverse engineering basics</h3>
+  <ul>
+   <li><b>Read source when you get it.</b> Python or Java checkers: find the check and run it backwards.</li>
+   <li><b>Compiled programs:</b> <code>strings</code> first, then run it (<code>chmod +x</code>) to see what it asks for.</li>
+   <li><b>Decompile:</b> Ghidra (free) turns a binary into readable C-like code. Look for <code>main</code> and string comparisons.</li>
+   <li><b>Debug:</b> <code>gdb ./prog</code>, set a breakpoint at the comparison and read what it compares against.</li>
+  </ul>
+
+  <h3>Binary exploitation basics</h3>
+  <ul>
+   <li><b>Buffer overflow:</b> a program copies more input than its buffer holds, overwriting nearby memory such as a variable or the return address. Start by sending a very long input and see if it crashes.</li>
+   <li><b>Find the offset:</b> send a recognisable pattern (<code>AAAABBBBCCCC…</code>) to see exactly which bytes overwrite what.</li>
+   <li><b>Format strings:</b> if your input is printed with <code>printf(input)</code>, typing <code>%x %x %x</code> or <code>%s</code> leaks memory.</li>
+   <li><b>Check protections:</b> <code>checksec ./prog</code> (from pwntools) shows which defences are on, which tells you which attack fits.</li>
+   <li><b>pwntools</b> (<code>pip install pwntools</code>) is the standard Python library for these challenges.</li>
+  </ul>
+
+  <h3>Words you'll see a lot</h3>
+  <div class="scroll"><table>
+   <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+   <tbody>
+    <tr><td>Writeup</td><td>A walkthrough of how someone solved a challenge. Read them after you solve (or give up) to learn other methods.</td></tr>
+    <tr><td>Payload</td><td>The input you craft to make an exploit work.</td></tr>
+    <tr><td>Hash</td><td>A one-way fingerprint of data (MD5, SHA-256). You crack it by guessing inputs, not by reversing it.</td></tr>
+    <tr><td>Brute force</td><td>Trying every possibility; fine when the space is small (26 shifts, 4-digit PINs).</td></tr>
+    <tr><td>Netcat (nc)</td><td>A tool to connect to a challenge server and type to it.</td></tr>
+    <tr><td>Shell</td><td>A command line; "getting a shell" means you can run commands on the target.</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
 
 <section id="approach">
  <div class="wrap">
