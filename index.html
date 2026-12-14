@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hack4Gov CTF training</title>
+<meta name="description" content="Daily Hack4Gov CTF training tracker for our crew: CyLab Security Academy learning path progress, Challenge Library solves, leaderboard and day-by-day stats.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e6f2ea);--mute:light-dark(#596169,#98b0a2);--g:light-dark(#00a862,#0b7a49);--gi:light-dark(#00804a,#45d996);--mist:light-dark(#eafaf2,#0e2318);--line:light-dark(#dce4df,#1d3a2b);--card:light-dark(#fff,#0b1c13);--warn:light-dark(#b3261e,#ff8b7d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:6px}
+h3.s{font-size:20px;margin-bottom:10px}
+a{color:var(--gi)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+section{padding:clamp(28px,5vw,48px) 0;border-top:1px solid var(--line)}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:72px;resize:vertical}
+:focus-visible{outline:3px solid var(--gi);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--g);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gi);border:1px solid var(--gi)}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.form .full{grid-column:1/-1}
+.msg{font-size:14px;font-weight:600;color:var(--gi);min-height:1.5em;margin:0}
+.msg.err{color:var(--warn)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--g)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--g);color:#fff;padding:clamp(28px,5vw,52px) 0 clamp(24px,4vw,40px)}
+.hero h1{font-size:clamp(34px,5.4vw,52px)}
+.hero p{margin:8px 0 0;opacity:.92;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.figs{display:flex;flex-wrap:wrap;gap:clamp(18px,4vw,44px);margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.35)}
+.fig b{display:block;font:700 clamp(34px,5vw,48px)/1 "Space Grotesk",sans-serif}
+.fig span{font-size:14px;opacity:.9}
+.acct{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.acct button{background:rgba(0,0,0,.2);color:#fff;border:0;border-radius:99px;min-height:36px;padding:0 14px;cursor:pointer;font-weight:600}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Hack4Gov CTF training</h1>
+    <p>Our crew's daily practice on CyLab Security Academy (formerly picoCTF). Tick off the learning path, log extra Challenge Library solves and see everyone's progress, day by day.</p>
+   </div>
+   <div class="acct" id="acct"></div>
+  </div>
+  <div class="figs" id="figs" hidden>
+   <div class="fig"><b id="fMods">–</b><span>your path modules done</span></div>
+   <div class="fig"><b id="fToday">–</b><span>your points today</span></div>
+   <div class="fig"><b id="fStreak">–</b><span>day streak</span></div>
+   <div class="fig"><b id="fCrew">–</b><span>crew completions today</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.auth{max-width:460px}
+.seg{display:flex;gap:8px;margin-bottom:16px}
+.seg button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section id="authSec" hidden>
+ <div class="wrap auth">
+  <h2>Join the crew</h2>
+  <p class="sub">Make an account once with your email, then log in from any phone or laptop.</p>
+  <div class="seg" id="authTabs"><button data-m="in" aria-pressed="true">Log in</button><button data-m="up" aria-pressed="false">Sign up</button></div>
+  <form class="form" id="authForm">
+   <label class="full" id="handleLbl" hidden>Handle<input id="aHandle" maxlength="24" placeholder="e.g. n0ps1ed" autocomplete="nickname"></label>
+   <label class="full">Email<input id="aEmail" type="email" required autocomplete="email"></label>
+   <label class="full">Password<input id="aPass" type="password" required minlength="6" autocomplete="current-password"></label>
+   <div class="full"><button class="btn" id="authBtn">Log in</button></div>
+   <p class="msg full" id="authMsg"></p>
+  </form>
+ </div>
+</section>
+
+<section id="handleSec" hidden>
+ <div class="wrap auth">
+  <h2>Pick your handle</h2>
+  <p class="sub">This is the name your crew sees on the leaderboard.</p>
+  <form class="form" id="handleForm">
+   <label class="full">Handle<input id="hHandle" maxlength="24" minlength="2" required></label>
+   <div class="full"><button class="btn">Save</button></div>
+   <p class="msg full" id="handleMsg"></p>
+  </form>
+ </div>
+</section>
+
+<main id="app" hidden>
+
+<style>
+.path{display:grid;gap:22px}
+.sect h3{font-size:19px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sect h3 small{font:600 14px Inter,sans-serif;color:var(--mute)}
+.mod{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
+.mod.done{background:var(--mist);border-color:var(--gi)}
+.mod small{color:var(--mute);display:block;font-size:13px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;border:1px solid var(--line);color:var(--mute)}
+.dot.on{background:var(--g);border-color:var(--g);color:#fff}
+@media(max-width:600px){.mod{grid-template-columns:minmax(0,1fr) auto}.mod .dots{grid-column:1/-1;justify-content:flex-start}}
+.panel{position:sticky;bottom:12px;margin-top:16px;padding:16px;border-radius:12px;background:var(--card);border:2px solid var(--gi);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,40px)}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.crew .row{display:grid;grid-template-columns:8em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:8px 0;font-size:15px}
+.segs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.segs i{height:14px;border-radius:3px;background:var(--line)}
+.segs i.on{background:var(--g)}
+</style>
+<section>
+ <div class="wrap cols">
+  <div>
+   <h2>Learning path</h2>
+   <p class="sub">Cryptography and Challenge Library Learning Intro on <a href="https://learn.cylabacademy.org/learning-paths/17">learn.cylabacademy.org</a>. Finish a module there, then mark it done here. Letters show who in the crew has finished it.</p>
+   <div class="path" id="path"></div>
+   <form class="panel form" id="doneForm" hidden>
+    <p class="full" style="margin:0"><b>Mark done:</b> <span id="dfTitle"></span></p>
+    <label>Minutes spent<input id="dfMin" type="number" min="0" max="1440" value="30" inputmode="numeric"></label>
+    <label>Used a hint or writeup?<select id="dfHint"><option value="false">No</option><option value="true">Yes</option></select></label>
+    <label class="full">What you learned (optional, no flags)<input id="dfNote" maxlength="500"></label>
+    <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Save</button><button class="btn ghost" type="button" id="dfCancel">Cancel</button></div>
+    <p class="msg full" id="dfMsg"></p>
+   </form>
+  </div>
+  <div class="crew">
+   <h2>Crew progress</h2>
+   <p class="sub">Path modules finished by each person.</p>
+   <div id="crew"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rank{font:700 20px "Space Grotesk",sans-serif;width:2.2em}
+tr.me td{background:var(--mist)}
+</style>
+<section>
+ <div class="wrap">
+  <h2>Leaderboard</h2>
+  <p class="sub">Points from path modules plus extra Challenge Library solves. A streak counts days in a row with at least one completion.</p>
+  <div class="tabs" id="lbTabs">
+   <button class="tab" data-r="today" aria-pressed="true">Today</button>
+   <button class="tab" data-r="week" aria-pressed="false">Last 7 days</button>
+   <button class="tab" data-r="all" aria-pressed="false">All time</button>
+  </div>
+  <div id="lb"></div>
+ </div>
+</section>
+
+<style>
+.board td,.board th{white-space:nowrap}
+.cell{display:inline-block;min-width:3.4em;padding:4px 8px;border-radius:6px;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+<section>
+ <div class="wrap">
+  <h2>Day by day</h2>
+  <p class="sub">Points each person scored on each of the last 14 days, with completions in brackets.</p>
+  <div class="scroll" id="board"></div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap" style="max-width:760px;margin-inline:auto">
+  <h2>Log an extra solve</h2>
+  <p class="sub">Solved something in the Challenge Library outside the path? Log it here. Don't paste the flag: the whole crew reads notes.</p>
+  <form class="form" id="solveForm" autocomplete="off">
+   <label class="full">Challenge<input id="sCh" required maxlength="80" placeholder="e.g. Cookies"></label>
+   <label>Category<select id="sCat"><option>General Skills</option><option>Cryptography</option><option>Web Exploitation</option><option>Forensics</option><option>Reverse Engineering</option><option>Binary Exploitation</option></select></label>
+   <label>Points<input id="sPts" type="number" min="0" max="1000" step="10" value="100" inputmode="numeric"></label>
+   <label>Minutes spent<input id="sMin" type="number" min="0" max="1440" value="30" inputmode="numeric"></label>
+   <label>Used a hint?<select id="sHint"><option value="false">No</option><option value="true">Yes</option></select></label>
+   <label class="full">What you learned (optional)<textarea id="sNote" maxlength="500"></textarea></label>
+   <div class="full"><button class="btn" id="sBtn">Log solve</button></div>
+   <p class="msg full" id="sMsg"></p>
+  </form>
+ </div>
+</section>
+
+<style>
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;max-width:520px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.recent ul{list-style:none;margin:0;padding:0}
+.recent li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.recent small{color:var(--mute);display:block}
+.x{min-height:36px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--warn);font-size:14px;flex:none}
+#pick{max-width:320px;margin-bottom:18px}
+</style>
+<section>
+ <div class="wrap">
+  <h2>Player stats</h2>
+  <p class="sub">Last 12 weeks of activity and everything one person has logged.</p>
+  <select id="pick" aria-label="Choose a player"></select>
+  <div class="cols">
+   <div><h3 class="s">Activity, 12 weeks</h3><div class="heat" id="heat"></div></div>
+   <div class="recent"><h3 class="s">Recent activity</h3><div id="recent"></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="adminSec" hidden>
+ <div class="wrap">
+  <h2>Admin: path modules</h2>
+  <p class="sub">Only you see this. Rename modules to their real titles on CyLab Academy, change points, or add new ones.</p>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Section</th><th>Title</th><th class="n">Points</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div>
+  <form class="form" id="addMod" style="margin-top:16px;max-width:760px">
+   <label>Section<input id="amSec" required maxlength="40"></label>
+   <label>Title<input id="amTitle" required maxlength="80"></label>
+   <label>Points<input id="amPts" type="number" value="100" min="0" max="1000"></label>
+   <div style="align-self:end"><button class="btn">Add module</button></div>
+  </form>
+  <p class="msg" id="adminMsg"></p>
+ </div>
+</section>
+
+</main>
+
+<style>
+footer{background:var(--mist);padding:32px 0 44px;border-top:1px solid var(--line)}
+footer ol{margin:8px 0 0;padding-left:20px;max-width:75ch}
+</style>
+<footer>
+ <div class="wrap">
+  <h3 class="s">Bringing your friends in</h3>
+  <ol>
+   <li>Send them this page's link.</li>
+   <li>They tap Sign up, pick a handle, and use their email and a password.</li>
+   <li>Everyone marks their own progress. Only the admin can delete someone else's entries.</li>
+  </ol>
+ </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const sb=supabase.createClient('https://smhircscwvphurcwxqmz.supabase.co','sb_publishable_PpD3CVxGLMm2w8oVVSI1bA_ncV7xdxO');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>ymd(new Date());
+const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const fmtDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+
+let user=null,me=null,profiles=[],modules=[],progress=[],solves=[],range='today',picked=null,pending=null,channel=null,authMode='in';
+const prof=id=>profiles.find(p=>p.id===id);
+const name=id=>(prof(id)||{}).handle||'Someone';
+const initial=id=>name(id).replace(/[^a-z0-9]/ig,'').slice(0,1).toUpperCase()||'?';
+const mod=id=>modules.find(m=>m.id===id);
+
+function acts(){
+  return progress.map(p=>({kind:'module',ref:p.module_id,user:p.user_id,day:p.day,pts:(mod(p.module_id)||{}).points||0,title:(mod(p.module_id)||{}).title||'Module',sub:(mod(p.module_id)||{}).section||'',min:p.minutes,hint:p.used_hint,note:p.note,at:p.created_at}))
+   .concat(solves.map(s=>({kind:'solve',ref:s.id,user:s.user_id,day:s.day,pts:s.points,title:s.challenge,sub:s.category,min:s.minutes,hint:s.used_hint,note:s.note,at:s.created_at})));
+}
+function streak(list){
+  const days=new Set(list.map(a=>a.day));let d=new Date();
+  if(!days.has(ymd(d)))d=addDays(d,-1);
+  let n=0;while(days.has(ymd(d))){n++;d=addDays(d,-1)}return n;
+}
+const inRange=(a,r)=>r==='all'||(r==='today'?a.day===today():dayNum(today())-dayNum(a.day)<7);
+
+/* ---------- auth ---------- */
+function renderAcct(){
+  const a=$('acct');
+  if(!user){a.innerHTML='';return}
+  a.innerHTML=`<span>Signed in as <b id="acctName"></b>${me&&me.is_admin?' (admin)':''}</span><button id="outBtn">Log out</button>`;
+  $('acctName').textContent=me?me.handle:user.email;
+  $('outBtn').onclick=()=>sb.auth.signOut();
+}
+$('authTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;authMode=b.dataset.m;
+  for(const t of $('authTabs').children)t.setAttribute('aria-pressed',t===b);
+  $('handleLbl').hidden=authMode!=='up';$('aHandle').required=authMode==='up';
+  $('authBtn').textContent=authMode==='up'?'Create account':'Log in';
+  $('aPass').autocomplete=authMode==='up'?'new-password':'current-password';$('authMsg').textContent='';
+});
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('authMsg');m.className='msg full';m.textContent='Working…';$('authBtn').disabled=true;
+  const email=$('aEmail').value.trim(),password=$('aPass').value;
+  let r;
+  if(authMode==='up'){
+    const handle=$('aHandle').value.trim();
+    r=await sb.auth.signUp({email,password,options:{data:{handle},emailRedirectTo:location.origin+location.pathname}});
+    if(!r.error&&!r.data.session)m.textContent='Account made. Check your email for the confirmation link, then log in.';
+  }else r=await sb.auth.signInWithPassword({email,password});
+  if(r.error){m.className='msg full err';m.textContent=r.error.message}else if(r.data.session)m.textContent='';
+  $('authBtn').disabled=false;
+});
+$('handleForm').addEventListener('submit',async e=>{
+  e.preventDefault();const h=$('hHandle').value.trim();
+  const {error}=await sb.from('profiles').insert({id:user.id,handle:h});
+  if(error){$('handleMsg').className='msg full err';$('handleMsg').textContent=error.message;return}
+  start();
+});
+
+async function onSession(session){
+  user=session?session.user:null;
+  if(!user){
+    me=null;if(channel){sb.removeChannel(channel);channel=null}
+    $('authSec').hidden=false;$('handleSec').hidden=true;$('app').hidden=true;$('figs').hidden=true;renderAcct();return;
+  }
+  $('authSec').hidden=true;
+  const {data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(!data){
+    const h=(user.user_metadata&&user.user_metadata.handle||'').trim();
+    if(h.length>=2){const {error}=await sb.from('profiles').insert({id:user.id,handle:h.slice(0,24)});if(!error)return start()}
+    $('handleSec').hidden=false;$('hHandle').value=h;renderAcct();return;
+  }
+  start();
+}
+async function start(){
+  $('handleSec').hidden=true;$('app').hidden=false;$('figs').hidden=false;
+  if(!channel){
+    let t;const sched=()=>{clearTimeout(t);t=setTimeout(load,400)};
+    channel=sb.channel('crew')
+      .on('postgres_changes',{event:'*',schema:'public',table:'progress'},sched)
+      .on('postgres_changes',{event:'*',schema:'public',table:'solves'},sched)
+      .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},sched)
+      .subscribe();
+  }
+  await load();
+}
+sb.auth.onAuthStateChange((ev,session)=>{
+  if(ev==='TOKEN_REFRESHED')return;
+  if(ev==='USER_UPDATED'&&user)return;
+  setTimeout(()=>onSession(session),0);
+});
+
+/* ---------- data ---------- */
+async function load(){
+  const [p,m,pr,s]=await Promise.all([
+    sb.from('profiles').select('*').order('created_at'),
+    sb.from('modules').select('*').order('sort'),
+    sb.from('progress').select('*'),
+    sb.from('solves').select('*').order('created_at',{ascending:false}).limit(5000)
+  ]);
+  if(p.error||m.error||pr.error||s.error){console.error(p.error||m.error||pr.error||s.error);return}
+  profiles=p.data;modules=m.data;progress=pr.data;solves=s.data;
+  me=prof(user.id)||null;
+  render();
+}
+
+/* ---------- render ---------- */
+function render(){renderAcct();renderHero();renderPath();renderCrew();renderLB();renderBoard();renderPlayer();renderAdmin()}
+
+function renderHero(){
+  const A=acts(),mine=A.filter(a=>a.user===user.id),t=today();
+  $('fMods').textContent=progress.filter(p=>p.user_id===user.id).length+'/'+modules.length;
+  $('fToday').textContent=mine.filter(a=>a.day===t).reduce((s,a)=>s+a.pts,0);
+  $('fStreak').textContent=streak(mine);
+  $('fCrew').textContent=A.filter(a=>a.day===t).length;
+}
+
+function renderPath(){
+  const sections=[...new Set(modules.map(m=>m.section))];
+  $('path').innerHTML=sections.map(sec=>{
+    const ms=modules.filter(m=>m.section===sec);
+    const mineDone=ms.filter(m=>progress.some(p=>p.module_id===m.id&&p.user_id===user.id)).length;
+    return `<div class="sect"><h3>${esc(sec)} <small>${mineDone}/${ms.length} done by you</small></h3>${ms.map(m=>{
+      const who=progress.filter(p=>p.module_id===m.id);const mine=who.find(p=>p.user_id===user.id);
+      return `<div class="mod${mine?' done':''}"><div><b>${esc(m.title)}</b><small>${esc(m.kind)} · ${m.points} pts${mine?' · you finished '+esc(fmtDay(mine.day)):''}</small></div>
+      <div class="dots">${profiles.map(pf=>{const on=who.some(p=>p.user_id===pf.id);return `<span class="dot${on?' on':''}" title="${esc(pf.handle)}${on?' finished':' not yet'}">${esc(initial(pf.id))}</span>`}).join('')}</div>
+      ${mine?`<button class="btn ghost small" data-undo="${m.id}">Undo</button>`:`<button class="btn small" data-done="${m.id}">Mark done</button>`}</div>`}).join('')}</div>`;
+  }).join('')||'<div class="empty">No modules yet.</div>';
+}
+$('path').addEventListener('click',async e=>{
+  const d=e.target.closest('[data-done]'),u=e.target.closest('[data-undo]');
+  if(d){pending=+d.dataset.done;$('dfTitle').textContent=(mod(pending)||{}).title||'';$('dfMsg').textContent='';$('doneForm').hidden=false;$('dfMin').focus()}
+  if(u){
+    if(u.dataset.armed!=='1'){u.dataset.armed='1';u.textContent='Sure?';setTimeout(()=>{if(u.isConnected){u.dataset.armed='';u.textContent='Undo'}},4000);return}
+    u.disabled=true;await sb.from('progress').delete().eq('user_id',user.id).eq('module_id',+u.dataset.undo);load();
+  }
+});
+$('dfCancel').onclick=()=>{$('doneForm').hidden=true;pending=null};
+$('doneForm').addEventListener('submit',async e=>{
+  e.preventDefault();const note=$('dfNote').value.trim();
+  if(/\{.*\}/.test(note)&&/ctf|pico/i.test(note)){$('dfMsg').className='msg full err';$('dfMsg').textContent='Take the flag out of your note first.';return}
+  const {error}=await sb.from('progress').insert({user_id:user.id,module_id:pending,day:today(),minutes:Math.max(0,Math.min(1440,+$('dfMin').value||0)),used_hint:$('dfHint').value==='true',note:note||null});
+  if(error){$('dfMsg').className='msg full err';$('dfMsg').textContent=error.message;return}
+  $('doneForm').hidden=true;$('dfNote').value='';pending=null;load();
+});
+
+function renderCrew(){
+  const n=modules.length;
+  $('crew').innerHTML=profiles.length?profiles.map(pf=>{
+    const done=new Set(progress.filter(p=>p.user_id===pf.id).map(p=>p.module_id));
+    return `<div class="row"><b>${esc(pf.handle)}</b><div class="segs">${modules.map(m=>`<i class="${done.has(m.id)?'on':''}" title="${esc(m.title)}"></i>`).join('')}</div><span class="n" style="text-align:right">${done.size}/${n}</span></div>`;
+  }).join(''):'<div class="empty">No one yet.</div>';
+}
+
+function renderLB(){
+  const A=acts();
+  const rows=profiles.map(pf=>{const l=A.filter(a=>a.user===pf.id&&inRange(a,range));return{u:pf.id,pts:l.reduce((s,a)=>s+a.pts,0),n:l.length,min:l.reduce((s,a)=>s+(a.min||0),0),days:new Set(l.map(a=>a.day)).size,st:streak(A.filter(a=>a.user===pf.id))}}).sort((a,b)=>b.pts-a.pts||b.n-a.n);
+  const top=Math.max(1,...rows.map(r=>r.pts));
+  $('lb').innerHTML=rows.length?`<table class="stack"><thead><tr><th>#</th><th>Player</th><th class="n">Points</th><th class="n">Completions</th><th class="n">Active days</th><th class="n">Hours</th><th class="n">Streak</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.u===user.id?'me':''}"><td class="rank">${i+1}</td><td><b>${esc(name(r.u))}</b><div class="bar" style="width:${Math.round(r.pts/top*100)}%;margin-top:4px"></div></td><td class="n"><b>${r.pts}</b></td><td class="n">${r.n}</td><td class="n">${r.days}</td><td class="n">${(r.min/60).toFixed(1)}</td><td class="n">${r.st} d</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No players yet.</div>';
+}
+$('lbTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab');if(!b)return;range=b.dataset.r;
+  for(const t of $('lbTabs').children)t.setAttribute('aria-pressed',t===b);renderLB();
+});
+
+function renderBoard(){
+  const days=[...Array(14)].map((_,i)=>ymd(addDays(new Date(),-i)));
+  const cell={};let max=1;
+  for(const a of acts()){const k=a.user+'|'+a.day;cell[k]=cell[k]||{p:0,n:0};cell[k].p+=a.pts;cell[k].n++;max=Math.max(max,cell[k].p)}
+  $('board').innerHTML=profiles.length?`<table class="board"><thead><tr><th>Day</th>${profiles.map(p=>`<th class="n">${esc(p.handle)}</th>`).join('')}</tr></thead><tbody>${days.map(d=>`<tr><td>${esc(fmtDay(d))}${d===today()?' <b style="color:var(--gi)">today</b>':''}</td>${profiles.map(p=>{const c=cell[p.id+'|'+d];return `<td class="n">${c?`<span class="cell" style="background:color-mix(in srgb,var(--g) ${Math.round(15+c.p/max*70)}%,transparent);color:${c.p/max>.5?'#fff':'inherit'}">${c.p} (${c.n})</span>`:'<span class="cell" style="color:var(--mute)">·</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`:'';
+}
+
+$('solveForm').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('sMsg');m.className='msg full';
+  const note=$('sNote').value.trim();
+  if(/\{.*\}/.test(note)&&/ctf|pico/i.test(note)){m.className='msg full err';m.textContent='Take the flag out of your note first.';return}
+  $('sBtn').disabled=true;
+  const ch=$('sCh').value.trim();
+  const {error}=await sb.from('solves').insert({user_id:user.id,challenge:ch,category:$('sCat').value,points:Math.max(0,Math.min(1000,+$('sPts').value||0)),minutes:Math.max(0,Math.min(1440,+$('sMin').value||0)),used_hint:$('sHint').value==='true',note:note||null,day:today()});
+  $('sBtn').disabled=false;
+  if(error){m.className='msg full err';m.textContent=error.message;return}
+  m.textContent='Logged '+ch+'.';$('sCh').value='';$('sNote').value='';load();
+});
+
+function renderPlayer(){
+  const sel=$('pick');
+  if(!profiles.length){sel.innerHTML='';return}
+  if(!picked||!prof(picked))picked=user.id;
+  if(document.activeElement!==sel)sel.innerHTML=profiles.map(p=>`<option value="${esc(p.id)}"${p.id===picked?' selected':''}>${esc(p.handle)}${p.id===user.id?' (you)':''}</option>`).join('');
+  const l=acts().filter(a=>a.user===picked);
+  const per={};for(const a of l)per[a.day]=(per[a.day]||0)+a.pts;
+  const mx=Math.max(1,...Object.values(per));
+  const end=new Date(),cells=[];
+  for(let d=addDays(end,-77-end.getDay());ymd(d)<=ymd(end);d=addDays(d,1)){const k=ymd(d),p=per[k]||0;cells.push(`<i title="${esc(k)}: ${p} pts" style="${p?`background:color-mix(in srgb,var(--g) ${Math.round(25+p/mx*75)}%,transparent)`:''}"></i>`)}
+  $('heat').innerHTML=cells.join('');
+  const canDel=picked===user.id||(me&&me.is_admin);
+  const rec=l.sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,20);
+  $('recent').innerHTML=rec.length?`<ul>${rec.map(a=>`<li><div><b>${esc(a.title)}</b> · ${a.pts} pts<small>${a.kind==='module'?'Path · ':''}${esc(a.sub)} · ${esc(fmtDay(a.day))} · ${a.min||0} min${a.hint?' · used hint':''}</small>${a.note?`<small style="color:var(--ink)">${esc(a.note)}</small>`:''}</div>${canDel?`<button class="x" data-k="${a.kind}" data-r="${esc(a.ref)}">Delete</button>`:''}</li>`).join('')}</ul>`:'<div class="empty">Nothing logged yet.</div>';
+}
+$('pick').addEventListener('change',e=>{picked=e.target.value;renderPlayer()});
+$('recent').addEventListener('click',async e=>{
+  const b=e.target.closest('.x');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Delete'}},4000);return}
+  b.disabled=true;
+  const q=b.dataset.k==='module'?sb.from('progress').delete().eq('user_id',picked).eq('module_id',+b.dataset.r):sb.from('solves').delete().eq('id',+b.dataset.r);
+  const {error}=await q;if(error){b.textContent='Failed';return}load();
+});
+
+function renderAdmin(){
+  const on=!!(me&&me.is_admin);$('adminSec').hidden=!on;if(!on)return;
+  if($('adminRows').contains(document.activeElement))return;
+  $('adminRows').innerHTML=modules.map(m=>`<tr data-id="${m.id}"><td>${m.sort}</td><td><input value="${esc(m.section)}" data-f="section" maxlength="40"></td><td><input value="${esc(m.title)}" data-f="title" maxlength="80"></td><td class="n"><input type="number" value="${m.points}" data-f="points" min="0" max="1000" style="max-width:110px"></td><td><button class="btn small" data-save>Save</button> <button class="x" data-delmod>Delete</button></td></tr>`).join('');
+}
+$('adminRows').addEventListener('click',async e=>{
+  const tr=e.target.closest('tr');if(!tr)return;const id=+tr.dataset.id,msg=$('adminMsg');
+  if(e.target.closest('[data-save]')){
+    const v=f=>tr.querySelector(`[data-f=${f}]`).value;
+    const {error}=await sb.from('modules').update({section:v('section').trim(),title:v('title').trim(),points:+v('points')||0}).eq('id',id);
+    msg.className='msg'+(error?' err':'');msg.textContent=error?error.message:'Saved.';document.activeElement.blur();load();
+  }
+  const d=e.target.closest('[data-delmod]');
+  if(d){
+    if(d.dataset.armed!=='1'){d.dataset.armed='1';d.textContent='Deletes everyone\'s ticks. Sure?';return}
+    const {error}=await sb.from('modules').delete().eq('id',id);msg.className='msg'+(error?' err':'');msg.textContent=error?error.message:'Deleted.';load();
+  }
+});
+$('addMod').addEventListener('submit',async e=>{
+  e.preventDefault();const sort=Math.max(0,...modules.map(m=>m.sort))+1;
+  const {error}=await sb.from('modules').insert({section:$('amSec').value.trim(),title:$('amTitle').value.trim(),points:+$('amPts').value||0,sort});
+  $('adminMsg').className='msg'+(error?' err':'');$('adminMsg').textContent=error?error.message:'Added.';if(!error){$('amTitle').value=''}load();
+});
+}
+</script>
+</body>
+</html>
